@@ -7,6 +7,8 @@ fn main() {
     let m2 = mat::sub(&m);
     println!("{}",m1);
     println!("{}", m2);
+    println!("{}", m.total_elements);
+    
 
     //ベクタ
     let mut v: Vec<u32> = Vec::new();
@@ -28,4 +30,17 @@ fn main() {
     println!("{}", test);
     h1.entry(String::from("K")).or_insert(78);
     println!("{:?}", &h1);
+
+    let mut matrix = Vec::new();
+    let r: u32 = 5;
+    let c: u32 = 7;
+
+    matrix.push(mat{
+        rows: r,
+        cols: c,
+        total_elements: r * c
+    });
+    for h in &matrix{
+        println!("{}x{} = {}", h.rows, h.cols, h.total_elements);
+    }
 }
