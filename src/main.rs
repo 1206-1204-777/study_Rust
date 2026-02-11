@@ -1,14 +1,17 @@
-fn largest<T: PartialOrd + Copy>(list: &[T]) -> T{
-    let mut largest = list[0];
-    for &item in list.iter() {
-        if item > largest{
-            largest = item;
-        }
-    }
-    largest
+use study::NewArticle;
+use study::Summary;
+
+fn test<T:Summary>(sample: &T) {
+    println!("{}", sample.summarize());
+}
+fn lomgest<'a>(x: &'a str, y: &'a str) -> &'a str{
+    if x.len() > y.len() { x } else { y }
 }
 fn main() {
-    let num = vec![10, 20, 78, 43];
-    let result = largest(&num);
-    println!("{}", result);
+    let article = NewArticle{
+        headline: String::from("value"),
+        location: String::from("test"),
+    };
+    test(&article);
+    lomgest(&article.headline, &article.location);
 }
