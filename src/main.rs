@@ -1,12 +1,9 @@
-    fn main() {
-        /*式についての学習 */
-        enum Test {
-            Test{x: u32, y: i32}
+use study::log_writer::*;
+fn main() {
+        /*エラーの学習 */
+        // panic!("test erorr");
+        match log_writer("ログの保存を実行"){
+            Ok(_) => println!("ログを保存しました。"),
+            Err(e) => eprintln!("ログの保存に失敗しました。{}", e)
         }
-        let y = Test::Test { x: 10, y: -6 };
-        if let Test::Test { x: 10, y: -6 }  = y{
-        println!("OK!");
-        }else {
-            println!("NO");
-        };
     }

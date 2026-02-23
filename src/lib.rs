@@ -12,3 +12,4 @@ impl Summary for NewArticle {
     }
 }
 
+pub mod log_writer;
