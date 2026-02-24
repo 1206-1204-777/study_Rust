@@ -11,5 +11,15 @@ impl Summary for NewArticle {
         format!("{}, {}", self.headline, self.location)
     }
 }
+pub mod logs{
+    pub mod log_writer;
+}
 
-pub mod log_writer;
+pub struct TestArray{
+    pub row: usize,
+    pub col: usize,
+    pub data: Vec<f32>
+}
+pub mod arrays{
+    pub mod create_arrays;
+}
