@@ -1,6 +1,9 @@
+use std::time::Instant;
+
 // 構造体についての再学習
 use study::User;
 use study::Summary;
+use study::Time;
 fn main() {
     let mut user = User::new("test".to_string());
     println!("{}", user.name());
@@ -8,6 +11,11 @@ fn main() {
     assert_eq!(user.name(), "new_name");
     let test = user.summarize();
     println!("{}", test);
+
+    let mut times = Time::new(Instant::now());
+    times.set_time(*times.now());
+    let now = times.summarize();
+    println!("{}", now);
 }
 
 #[cfg(test)]

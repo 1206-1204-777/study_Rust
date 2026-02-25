@@ -1,4 +1,4 @@
-use std::ops::Add;
+use std::{ops::Add, time::Instant};
 
 pub  struct User{
     name: String
@@ -18,6 +18,30 @@ impl User {
         self.name = new_name;
     }
 }
+
+pub struct Time{
+    now: Instant
+}
+impl Time {
+    pub fn new(now: Instant) -> Time{
+        Time { now }
+    }
+    pub fn now(&self) -> &Instant{
+        &self.now
+    }
+    pub fn set_time(&mut self, now: Instant){
+        self.now = now
+    }
+}
+
+impl Summary for  Time{
+    fn summarize(&self) -> String {
+        let time = Instant::now();
+        format!("{:?}", time)
+    }
+}
+
+
 pub trait Summary {
     fn summarize(&self) -> String;
 }
