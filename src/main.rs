@@ -1,20 +1,20 @@
-// 構造体についての学習
-struct User{
-    name: String
-}
+// 構造体についての再学習
+use study::User;
+use study::Summary;
 fn main() {
-    let user1 = User{
-        name: String::from("tester1")
-    };
-    let user2 = User{
-        ..user1
-    };
-    let x = user2;
-    println!("{}", x.name);
-    let x = build_user(String::from("tester"));
-    let x1 = &x.name;
-    println!("{}", x1);
+    let mut user = User::new("test".to_string());
+    println!("{}", user.name());
+    user.set_name("new_name".to_string());
+    assert_eq!(user.name(), "new_name");
+    let test = user.summarize();
+    println!("{}", test);
 }
-fn build_user(name:String) -> User{
-    User { name }
+
+#[cfg(test)]
+mod tests{
+    #[test]
+    pub fn test_fn() {
+        let test_tuple = (1500, 500);
+        assert_eq!(test_tuple.0 + test_tuple.1, 2000);
+    }
 }
