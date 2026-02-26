@@ -51,3 +51,31 @@ impl Summary for User {
         test.add("rhs")
     }
 }
+
+pub enum NetworkError {
+    Url{x: String},
+    NotFound{x: u32},
+    IsRetryable{x: bool}
+
+}
+
+impl NetworkError {
+    pub fn test_code(x: u32) -> NetworkError{
+        if x == 404{
+           return NetworkError::NotFound { x }
+        }else if x != 404 {
+            return NetworkError::IsRetryable { x: false };
+        }
+        println!("エラーなし。");
+        NetworkError::Url { x: "found.example".to_string() }
+    }
+}
+impl Summary for NetworkError {
+    fn summarize(&self) -> String {
+        match &self {
+            Self::Url { x } => format!("{}", x),
+            Self::NotFound { x } => format!("Not Found: {}", x),
+            Self::IsRetryable { x }  => format!("{}", x.to_string()),
+        }
+    }
+}
