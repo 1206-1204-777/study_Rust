@@ -1,17 +1,30 @@
-use study::NewArticle;
-use study::Summary;
+use study::Tensor;
+use std::ops::Add;
+use std::time::Instant;
+use std::hint::black_box;
 
-fn test<T:Summary>(sample: &T) {
-    println!("{}", sample.summarize());
-}
-fn lomgest<'a>(x: &'a str, y: &'a str) -> &'a str{
-    if x.len() > y.len() { x } else { y }
-}
 fn main() {
-    let article = NewArticle{
-        headline: String::from("value"),
-        location: String::from("test"),
-    };
-    test(&article);
-    lomgest(&article.headline, &article.location);
+    let size = 100_000_000;
+    let a = vec![1.0f32; size];
+    let b = vec![1.0f32; size];
+    let shape = vec![size as f32];
+    
+    let tensor_a = Tensor::new(a, shape.clone());
+    let tensor_b = Tensor::new(b, shape);
+
+    let start = Instant::now();
+    black_box(add_tensor(&tensor_a, &tensor_b));
+    let end = start.elapsed().as_nanos();
+    println!("{:?}", end);
+
+}
+
+pub fn add_tensor<T>(a: &Tensor<T>, b: &Tensor<T>) -> Tensor<T>
+where 
+    T:Add<Output = T> + Copy + Default{
+    let mut result = Vec::with_capacity(a.data.len());
+    for (i, j) in a.data.iter().zip(b.data.iter()){
+        result.push(*i + *j);
+    }
+    Tensor::new(result, a.shape.clone())
 }
