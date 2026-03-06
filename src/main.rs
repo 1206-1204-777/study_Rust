@@ -1,4 +1,4 @@
-use study::Tensor;
+use study::{Tensor, TestPoint};
 use std::ops::Add;
 use std::time::Instant;
 use std::hint::black_box;
@@ -16,6 +16,12 @@ fn main() {
     black_box(add_tensor(&tensor_a, &tensor_b));
     let end = start.elapsed().as_nanos();
     println!("{:?}", end);
+
+    let result = TestPoint{point_a: 10, point_b: 20};
+    let a =  result.point_a.add(result.point_b);
+    let b = result.point_a + result.point_b;
+    let assert = a == b;
+    println!("{}", assert);
 
 }
 
