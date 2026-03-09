@@ -1,4 +1,6 @@
-use std::ops::Add;
+pub mod tester;
+
+use std::ops::{Add, Mul};
 pub struct NewArticle{
     pub headline: String,
     pub location: String
@@ -32,4 +34,41 @@ impl Add for TestPoint {
     fn add(self, point: TestPoint) -> TestPoint {
        TestPoint { point_a: self.point_a + &point.point_a, point_b: self.point_b + &point.point_b }
    } 
+}
+
+pub struct IterPoint{
+    pub length: i32,
+    pub height: i32,
+    pub data: i32
+}
+
+pub struct Iter<I, J, F>{
+    iter_a: I, 
+    iter_b: J,
+    op: F,
+    index: usize
+}
+
+
+
+impl Mul for IterPoint {
+    type Output = IterPoint;
+    fn mul(self, point: IterPoint) -> IterPoint{
+        IterPoint { length: self.length*point.length, height: self.height*point.height, data: self.data*point.data }
+    }
+}
+
+impl<I, J, F> Iterator  for Iter<I, J, F> 
+where I: Iterator<Item = i32>, J: Iterator<Item = i32>, F: Fn(i32, i32) -> i32
+{
+    type Item = IterPoint;
+    fn next(&mut self) -> Option<Self::Item> {
+        let a = self.iter_a.next()?;
+        let b = self.iter_b.next()?;
+        let result = (self.op)(a, b);
+
+        let current_index = self.index;
+        self.index += 1;
+        Some(IterPoint { length: current_index as i32, height: 0, data: result })
+    }
 }
