@@ -1,57 +1,32 @@
-use std::{sync::{Arc, Mutex, RwLock}, thread};
+use ndarray::{Array2};
 
 fn main() {
-    println!("collection test");
-    let tes_vec = Arc::new(Mutex::new(10));
-    let vec = vec![Arc::clone(&tes_vec), Arc::clone(&tes_vec)];
-    println!("{:?}", vec);
-    let vec_1 = &vec[0];
-    let vec_2 = &vec[1];
-    println!("vec_1:{:?} vec2:{:?}", vec_1, vec_2);
+    println!("String test");
+    let s = String::from("test string");
+    println!("{:p}", &s.clone());
+    println!("{:?}", s.bytes());
+    println!("{:?}", s.chars());
 
-    {
-        let mut data = vec_1.lock().unwrap();
-        *data += 7850;
+    let test_char = String::from("Test tensor");
+    let mut test_tensor = Array2::<u8>::zeros((255,255));
+    for (i, &word) in test_char.as_bytes().iter().enumerate() {
+        test_tensor[[i, i]] = word;
     }
-    let a = *vec_1.lock().unwrap();
-    let b = *vec_2.lock().unwrap();
-    println!("a:{} b:{}", a, b);
+    println!("{:?}", test_tensor);
+    predict(test_tensor, "tensor".to_string());
+}
 
-    let share_vec = Arc::new(RwLock::new(vec![10, 20, 30]));
-    let mut sv = vec![];
-    {
-        //書き込み処理
-        let v_write = Arc::clone(&share_vec);
-        let handle = thread::spawn(move || {
-            let mut data = v_write.write().unwrap();
-            data.push(100);
-        });
-        sv.push(handle);
+fn predict(tensor: Array2<u8>, input: String){
+    println!("入力値：{}", input);
+
+    for (i, b) in input.chars().enumerate(){
+        let code = b as u32;
+           for &val in tensor.row(i).iter(){
+            if val > 0 && val as u32 == code{
+            if let Some(c) = char::from_u32(val as u32){
+                println!("-> {}", c);
+            }
+        }
+        }
     }
-
-    {
-        // 読み込み
-        let v = Arc::clone(&share_vec);
-        let handle = thread::spawn(move || {
-            let data = v.read().unwrap();
-            println!("{:?},",data);
-        });
-        sv.push(handle);
-    }
-
-    for _ in 0..share_vec.read().unwrap().len(){
-        let v_read = Arc::clone(&share_vec);
-        let handle = thread::spawn(move || {
-            let data = v_read.read().unwrap();
-            println!("{:?}", *data);
-        });
-        sv.push(handle);
-    }
-
-    for handle in sv{
-        handle.join().unwrap();
-    }
-
-    let result = share_vec.read().unwrap();
-    print!("{:?}", result);
 }
