@@ -1,5 +1,5 @@
-use ndarray::{Array2};
-
+use study::tester::*;
+use ndarray::Array2;
 fn main() {
     println!("String test");
     let s = String::from("test string");
@@ -12,21 +12,5 @@ fn main() {
     for (i, &word) in test_char.as_bytes().iter().enumerate() {
         test_tensor[[i, i]] = word;
     }
-    println!("{:?}", test_tensor);
-    predict(test_tensor, "tensor".to_string());
-}
-
-fn predict(tensor: Array2<u8>, input: String){
-    println!("入力値：{}", input);
-
-    for (i, b) in input.chars().enumerate(){
-        let code = b as u32;
-           for &val in tensor.row(i).iter(){
-            if val > 0 && val as u32 == code{
-            if let Some(c) = char::from_u32(val as u32){
-                println!("-> {}", c);
-            }
-        }
-        }
-    }
+    predict(&mut test_tensor, "test predict success 完了".to_string());
 }
