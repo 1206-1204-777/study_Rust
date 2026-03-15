@@ -1,13 +1,61 @@
 pub mod tester;
 
 use std::ops::{Add, Mul};
-pub struct NewArticle{
-    pub headline: String,
-    pub location: String
-}
+
+// ==========================================
+// 1. トレイト定義 (Traits)
+// ==========================================
+
 pub trait Fields {
     fn field(&self) -> String;
 }
+
+// ==========================================
+// 2. 構造体定義 (Structs)
+// ==========================================
+
+pub struct NewArticle {
+    pub headline: String,
+    pub location: String,
+}
+
+pub struct Tensor<T> {
+    pub shape: Vec<T>,
+    pub data: Vec<T>,
+}
+
+#[derive(Debug, Copy, Clone, PartialEq)]
+pub struct TestPoint {
+    pub point_a: usize,
+    pub point_b: usize,
+}
+
+pub struct IterPoint {
+    pub length: i32,
+    pub height: i32,
+    pub data: i32,
+}
+
+pub struct Iter<I, J, F> {
+    iter_a: I,
+    iter_b: J,
+    op: F,
+    index: usize,
+}
+
+pub struct StringTensor {
+    pub row: u32,
+    pub col: usize,
+    pub data: Vec<u8>,
+}
+
+pub struct TokenTensor<T>{
+    pub data: Vec<T> ,
+    pub ids: Vec<u32>
+}
+// ==========================================
+// 3. 実装とイテレーター (Implementations & Iterators)
+// ==========================================
 
 impl Fields for NewArticle {
     fn field(&self) -> String {
@@ -15,51 +63,38 @@ impl Fields for NewArticle {
     }
 }
 
-pub struct Tensor<T>{
-    pub shape: Vec<T>,
-    pub data: Vec<T>
-}impl <T> Tensor<T>{
-    pub fn new(data: Vec<T>, shape: Vec<T>) -> Self{
-        Self {shape, data }
+impl<T> Tensor<T> {
+    pub fn new(data: Vec<T>, shape: Vec<T>) -> Self {
+        Tensor { shape, data }
     }
-}
-#[derive(Debug, Copy, Clone, PartialEq)]
-pub struct TestPoint{
-    pub point_a: usize,
-    pub point_b: usize
 }
 
 impl Add for TestPoint {
     type Output = TestPoint;
     fn add(self, point: TestPoint) -> TestPoint {
-       TestPoint { point_a: self.point_a + &point.point_a, point_b: self.point_b + &point.point_b }
-   } 
-}
-
-pub struct IterPoint{
-    pub length: i32,
-    pub height: i32,
-    pub data: i32
-}
-
-pub struct Iter<I, J, F>{
-    iter_a: I, 
-    iter_b: J,
-    op: F,
-    index: usize
-}
-
-
-
-impl Mul for IterPoint {
-    type Output = IterPoint;
-    fn mul(self, point: IterPoint) -> IterPoint{
-        IterPoint { length: self.length*point.length, height: self.height*point.height, data: self.data*point.data }
+        TestPoint {
+            point_a: self.point_a + &point.point_a,
+            point_b: self.point_b + &point.point_b,
+        }
     }
 }
 
-impl<I, J, F> Iterator  for Iter<I, J, F> 
-where I: Iterator<Item = i32>, J: Iterator<Item = i32>, F: Fn(i32, i32) -> i32
+impl Mul for IterPoint {
+    type Output = IterPoint;
+    fn mul(self, point: IterPoint) -> IterPoint {
+        IterPoint {
+            length: self.length * point.length,
+            height: self.height * point.height,
+            data: self.data * point.data,
+        }
+    }
+}
+
+impl<I, J, F> Iterator for Iter<I, J, F>
+where
+    I: Iterator<Item = i32>,
+    J: Iterator<Item = i32>,
+    F: Fn(i32, i32) -> i32,
 {
     type Item = IterPoint;
     fn next(&mut self) -> Option<Self::Item> {
@@ -69,6 +104,16 @@ where I: Iterator<Item = i32>, J: Iterator<Item = i32>, F: Fn(i32, i32) -> i32
 
         let current_index = self.index;
         self.index += 1;
-        Some(IterPoint { length: current_index as i32, height: 0, data: result })
+        Some(IterPoint {
+            length: current_index as i32,
+            height: 0,
+            data: result,
+        })
+    }
+}
+
+impl<T> TokenTensor<T>{
+    pub fn new(data: Vec<T>, ids: Vec<u32>) -> Self{
+        TokenTensor { data, ids }
     }
 }
