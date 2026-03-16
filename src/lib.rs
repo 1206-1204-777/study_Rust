@@ -1,5 +1,5 @@
 pub mod tester;
-
+use serde::Serialize;
 use std::ops::{Add, Mul};
 
 // ==========================================
@@ -42,16 +42,14 @@ pub struct Iter<I, J, F> {
     op: F,
     index: usize,
 }
-
+#[derive(Serialize)]
 pub struct StringTensor {
-    pub row: u32,
-    pub col: usize,
-    pub data: Vec<u8>,
+    pub data: Vec<u32>,
 }
-
+#[derive(Serialize)]
 pub struct TokenTensor<T>{
     pub data: Vec<T> ,
-    pub ids: Vec<u32>
+    pub ids: Vec<u8>
 }
 // ==========================================
 // 3. 実装とイテレーター (Implementations & Iterators)
@@ -113,7 +111,7 @@ where
 }
 
 impl<T> TokenTensor<T>{
-    pub fn new(data: Vec<T>, ids: Vec<u32>) -> Self{
+    pub fn new(data: Vec<T>, ids: Vec<u8>) -> Self{
         TokenTensor { data, ids }
     }
 }

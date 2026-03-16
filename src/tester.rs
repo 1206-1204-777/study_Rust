@@ -1,6 +1,6 @@
 use std::{fs::OpenOptions, io::{BufRead, BufReader, Seek, Write}};
 use std::collections::HashMap;
-use crate::{Iter, StringTensor, TokenTensor};
+use crate::{Iter, StringTensor};
 use ndarray::Array2;
 pub fn iter_test(){
     let vec_a = vec![10, 5, 100,56];
@@ -38,7 +38,6 @@ fn set_string(word: &String){
 
 }
 
-
 pub fn predict(tensor: &mut Array2<u8>, input: String){
     println!("入力値：{}", input);
     let token:Vec<&str> = input.split(|c| c == ' '|| c == ',')
@@ -50,23 +49,48 @@ set_string(&input.to_string());
 println!("{:?} {:?}", tensor, token);
 }
 
-pub fn grep(target: StringTensor) -> TokenTensor<String>{
-
-    let mut map = HashMap::<String, u32>::new();
+pub fn grep<'a>(target:&'a [u8]) -> Result<(HashMap<&'a str, u32>, StringTensor), String>{
+    
+    let mut map = HashMap::<&str, u32>::new();
     let mut current_id = 0;
-    let mut string_vec = TokenTensor::<String>::new(Vec::new(), Vec::<u32>::new());
-    let len = String::from_utf8(target.data).unwrap();
+    let mut string_tensor = StringTensor{data: Vec::<u32>::new()};
+    let len = std::str::from_utf8(target).unwrap();
+    let mut ids = Vec::<u32>::new();
 
-    len.split_ascii_whitespace().for_each(|word|{
-    let words = word.to_string();
-    let id = *map.entry(words.clone()).or_insert_with(||{
-        let ids = current_id;
-        string_vec.data.push(words);
+    len.split_whitespace().for_each(|word|{
+    let id = *map.entry(word).or_insert_with(||{
+        let id = current_id;
         current_id += 1;
-        ids
+        ids.push(0);
+        
+        id
     });
-    string_vec.ids.push(id);
+    string_tensor.data.push(id);
+    ids[id as usize] += 1;
 });
 
-    TokenTensor { data: string_vec.data , ids:string_vec.ids}
+mapping_writer(&map, ids).expect("書き込みに失敗しました。");
+Ok((map,string_tensor))
 }
+
+
+fn mapping_writer(result: &HashMap<&str, u32>, ids: Vec<u32>) -> Result<(), ()>{
+    match result.is_empty()&&ids.is_empty() {
+        true => {
+            return Err(());
+        },
+        false => {
+            let mut csv = csv::Writer::from_path("mapping.csv").unwrap();
+            csv.write_record(&["key", "value", "frequency"]).expect("ファイルに書き込みできません");
+
+            result.iter().for_each(|(k, v)|{
+                let i = ids[*v as usize];
+                csv.serialize((k, v, i)).expect("書き込みに失敗しました");
+            });
+            csv.flush().expect("書き込み終了時に問題が発生");
+        }
+        
+    }
+    Ok(())
+}
+

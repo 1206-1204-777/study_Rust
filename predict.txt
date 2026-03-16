@@ -63,4 +63,7 @@ predict
 success
 完了
 create
-os ubuntu
+os ubuntu 
+need
+hate
+crear

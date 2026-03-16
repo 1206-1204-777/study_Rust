@@ -1,15 +1,27 @@
-use std::{fs::{read_to_string}};
+use study::tester::grep;
+fn main() -> Result<(), ()> {
+    // ファイルの読み込み
+    let p = match std::fs::read("predict.txt") {
+        Ok(content) => content,
+        Err(_) => {
+            eprintln!("エラー: predict.txt が見つかりません。");
+            return Err(());
+        }
+    };
 
-use study::{StringTensor, tester::grep};
-
-
-fn main() {
-    println!("Writer test");
-    println!("Reader test");
-    
-    let p: String = read_to_string("predict.txt").expect("ファイルがありません。");
-    let tensor = StringTensor{col: 10, row: 10, data: p.clone().into()};
-    let result = grep(tensor);
-    println!("{:?}\n{:?}", result.data, result.ids);
-
+    // grepの実行と結果のチェック
+    match grep(&p) {
+        Ok(result) => {
+            println!("--- 解析成功 ---");
+            println!("単語リスト: {:?}", &result.0);
+            println!("メモリ配置: {:p}", &result.1.data);
+            println!("--- 終了 ----");
+            Ok(())
+        }
+        Err(e) => {
+            // エラー内容を表示
+            eprintln!("動作できません: {}", e);
+            Err(())
+        }
+    }
 }
